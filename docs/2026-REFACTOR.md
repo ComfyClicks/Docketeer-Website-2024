@@ -64,4 +64,6 @@ These saved reports compare two earlier deployments of [docketeer.io](https://do
 
 The reports are available for [mobile before](https://pagespeed.web.dev/analysis/https-docketeer-io/i0lpiykegx?hl=en&form_factor=mobile), [mobile after](https://pagespeed.web.dev/analysis/https-docketeer-io/21bvr2s97g?form_factor=mobile), [desktop before](https://pagespeed.web.dev/analysis/https-docketeer-io/i0lpiykegx?hl=en&form_factor=desktop) and [desktop after](https://pagespeed.web.dev/analysis/https-docketeer-io/21bvr2s97g?form_factor=desktop).
 
+The November 21, 2026 release went live after [PR #4](https://github.com/ComfyClicks/Docketeer-Website-2024/pull/4) merged. A second PageSpeed run that afternoon scored 99 on mobile and 100 on desktop. Neither report had real-user data. [Mobile repeat](https://pagespeed.web.dev/analysis/https-docketeer-io/4vt9sbw5yz?form_factor=mobile) · [Desktop repeat](https://pagespeed.web.dev/analysis/https-docketeer-io/4vt9sbw5yz?form_factor=desktop)
+
 See the [README](../README.md) for instructions on running the checks and releasing the site.
