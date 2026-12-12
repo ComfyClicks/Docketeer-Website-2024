@@ -1,13 +1,8 @@
-<?xml version="1.0" encoding="utf-8"?>
-
-<!-- Uploaded to: SVG Repo, www.svgrepo.com, Transformed by: SVG Repo Mixer Tools -->
-<svg xmlns="http://www.w3.org/2000/svg" fill="rgb(154, 180, 251)" width="80px" height="80px" viewBox="0 0 52 52" enable-background="new 0 0 52 52" xml:space="preserve" style="--darkreader-inline-fill: #04216e; --darkreader-inline-stroke: #87bdfa;" stroke="rgb(154, 180, 251)" data-darkreader-inline-fill="" data-darkreader-inline-stroke="">
-
-<g id="SVGRepo_bgCarrier" stroke-width="0"/>
-
-<g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"/>
-
-<g id="SVGRepo_iconCarrier"> <g> <path d="M26,20c-4.4,0-8,3.6-8,8s3.6,8,8,8s8-3.6,8-8S30.4,20,26,20z"/> <path d="M46,14h-5.2c-1.4,0-2.6-0.7-3.4-1.8l-2.3-3.5C34.4,7,32.7,6,30.9,6h-9.8c-1.8,0-3.5,1-4.3,2.7l-2.3,3.5 c-0.7,1.1-2,1.8-3.4,1.8H6c-2.2,0-4,1.8-4,4v24c0,2.2,1.8,4,4,4h40c2.2,0,4-1.8,4-4V18C50,15.8,48.2,14,46,14z M26,40 c-6.6,0-12-5.4-12-12s5.4-12,12-12s12,5.4,12,12S32.6,40,26,40z"/> </g> </g>
-
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 72" fill="#173965" stroke="#9ecbff" stroke-width="1.8" stroke-linejoin="round">
+  <rect x="23" y="10" width="58" height="40" rx="5" stroke="#669fea"/>
+  <rect x="31" y="17" width="58" height="40" rx="5" fill="#23559a"/>
+  <rect x="39" y="24" width="58" height="40" rx="5" fill="#142d50" stroke="#b9e7ff"/>
+  <path d="M39 33h58" stroke="#669fea"/>
+  <path d="M45 28.5h1m4 0h1m4 0h1" stroke-linecap="round"/>
+  <path d="M46 53h7l7-11 9 13 6-9 5 4 10-10" fill="none" stroke="#b9e7ff" stroke-linecap="round"/>
 </svg>
-

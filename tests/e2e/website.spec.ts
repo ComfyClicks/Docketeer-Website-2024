@@ -1,8 +1,43 @@
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect } from './fixtures';
 
-test('navigation gains a readable surface over scrolled content', async ({ page }) => {
+test('the hero loads before scripts and startup keeps the existing image', async ({ page }, testInfo) => {
+  let releaseScripts!: () => void;
+  const scriptsReady = new Promise<void>(resolve => { releaseScripts = resolve; });
+  await page.route('**/*.js', async route => {
+    await scriptsReady;
+    await route.continue();
+  });
+  try {
+    await page.goto('/', { waitUntil: 'commit' });
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Introducing Docketeer XX');
+    const hero = page.locator('#home img');
+    await expect(hero).toBeVisible();
+    await expect.poll(() => hero.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+    const original = await hero.elementHandle();
+
+    releaseScripts();
+    await page.waitForLoadState('networkidle');
+    expect(await original!.evaluate(image => image === document.querySelector('#home img'))).toBe(true);
+    if (testInfo.project.name === 'mobile') {
+      const menu = page.getByRole('button', { name: 'Menu', exact: true });
+      await menu.click();
+      await expect(menu).toHaveAttribute('aria-expanded', 'true');
+    } else {
+      await page.getByRole('button', { name: 'Images', exact: true }).click();
+      await expect(page.getByRole('figure', { name: 'Images demo', exact: true })).toBeVisible();
+    }
+  } finally {
+    releaseScripts();
+  }
+});
+
+test('navigation uses the same midnight surface as cards and secondary controls when scrolled', async ({ page }) => {
   await page.goto('/');
+  const midnight = 'rgb(9, 13, 27)';
+  for (const selector of ['#features .card', '#team .card', '#demo video', '#getstarted .siteButton:not(.siteButtonPrimary)']) {
+    await expect(page.locator(selector).first()).toHaveCSS('background-color', midnight);
+  }
   const navigation = page.getByRole('navigation', { name: 'Primary' });
   const scrollSurfaceSupported = await page.evaluate(() => CSS.supports('(animation-timeline: scroll()) and (animation-range: 0% 100%)'));
   if (scrollSurfaceSupported) {
@@ -11,8 +46,8 @@ test('navigation gains a readable surface over scrolled content', async ({ page 
   await page.locator('#team').scrollIntoViewIfNeeded();
   if (scrollSurfaceSupported) {
     await expect.poll(() => navigation.evaluate(element => getComputedStyle(element, '::before').opacity)).toBe('1');
-    expect(await navigation.evaluate(element => getComputedStyle(element, '::before').backgroundColor)).toBe('rgb(0, 0, 5)');
-  } else await expect(navigation).toHaveCSS('background-color', 'rgb(0, 0, 5)');
+    expect(await navigation.evaluate(element => getComputedStyle(element, '::before').backgroundColor)).toBe(midnight);
+  } else await expect(navigation).toHaveCSS('background-color', midnight);
   // Root scroll padding also protects ordinary keyboard targets, not just anchors.
   const link = page.getByRole('link', { name: 'Arthur Jin on GitHub', exact: true });
   await link.focus();
@@ -55,6 +90,32 @@ test('keyboard navigation, mobile menu and direct section links work', async ({ 
   }
   await page.goto('/#team');
   await expect(page.locator('#team')).toBeInViewport();
+});
+
+test('hero shortcuts and scrolling keep the current navigation link in sync', async ({ page }, testInfo) => {
+  await page.goto('/');
+  const nav = page.getByRole('navigation');
+  const current = nav.locator('[aria-current="location"]');
+  const checkSection = async (id: string) => {
+    if (testInfo.project.name === 'mobile') await nav.getByRole('button', { name: 'Menu' }).click();
+    await expect(current).toHaveAttribute('href', `#${id}`);
+    await expect(current).toHaveCSS('text-decoration-line', 'underline');
+    if (testInfo.project.name === 'mobile') await page.keyboard.press('Escape');
+  };
+
+  await checkSection('home');
+  const demo = page.getByRole('link', { name: 'Watch Demo' });
+  await demo.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#demo')).toBeFocused();
+  await checkSection('demo');
+  for (const id of ['getstarted', 'team', 'features']) {
+    await page.locator(`#${id}`).evaluate(section => section.scrollIntoView());
+    await checkSection(id);
+  }
+  await nav.getByRole('link', { name: 'Docketeer', exact: true }).click();
+  await expect(page.locator('#home')).toBeFocused();
+  await checkSection('home');
 });
 
 test('switching demos keeps navigation and the next section in place', async ({ page }, testInfo) => {
@@ -208,6 +269,41 @@ test('security headers and disabled local telemetry preserve the public page', a
   expect(headers['permissions-policy']).toBe('camera=(), microphone=(), geolocation=()');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   expect(monitoringRequests).toEqual([]);
+});
+
+test('offscreen demos pause and resume without overriding Stop or reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/#demo');
+  const figure = page.getByRole('figure', { name: 'Containers demo', exact: true });
+  const video = figure.locator('video');
+  const showDemo = () => figure.scrollIntoViewIfNeeded();
+  const leaveDemo = () => page.locator('#home').scrollIntoViewIfNeeded();
+  await showDemo();
+  await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.currentTime)).toBeGreaterThan(0);
+
+  await leaveDemo();
+  await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.paused)).toBe(true);
+  const pausedTime = await video.evaluate((element: HTMLVideoElement) => element.currentTime);
+  // Playback must remain suspended while the player is outside the viewport.
+  await page.waitForTimeout(300);
+  expect(await video.evaluate((element: HTMLVideoElement) => element.currentTime)).toBe(pausedTime);
+  await showDemo();
+  await expect(figure.getByRole('button', { name: 'Stop Containers demonstration' })).toBeVisible();
+  await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.currentTime)).not.toBe(pausedTime);
+
+  await figure.getByRole('button', { name: 'Stop Containers demonstration' }).click();
+  await leaveDemo();
+  await showDemo();
+  await expect(figure.getByRole('button', { name: 'Play Containers demonstration' })).toBeVisible();
+  expect(await video.evaluate((element: HTMLVideoElement) => element.paused && element.currentTime === 0)).toBe(true);
+
+  await figure.getByRole('button', { name: 'Play Containers demonstration' }).click();
+  await leaveDemo();
+  await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.paused)).toBe(true);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await showDemo();
+  await expect(figure.getByRole('button', { name: 'Play Containers demonstration' })).toBeVisible();
+  expect(await video.evaluate((element: HTMLVideoElement) => element.paused && element.currentTime === 0)).toBe(true);
 });
 
 test('all demos autoplay in view and stop on request or reduced motion', async ({ page }, testInfo) => {

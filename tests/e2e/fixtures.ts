@@ -8,7 +8,7 @@ export const test = base.extend<{ runtimeGuard: void }>({
       if (message.type() === 'error') errors.push(`Console: ${message.text()}`);
     });
     page.on('response', response => {
-      if (response.url().startsWith('http://127.0.0.1:4173/') && response.status() >= 400) {
+      if (response.url().startsWith(`${testInfo.project.use.baseURL}/`) && response.status() >= 400) {
         errors.push(`HTTP ${response.status()}: ${response.url()}`);
       }
     });

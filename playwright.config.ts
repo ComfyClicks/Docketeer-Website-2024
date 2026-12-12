@@ -20,8 +20,9 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
   projects: [
-    { name: 'desktop', use: { viewport: { width: 1440, height: 900 } } },
-    { name: 'mobile', testIgnore: '**/motion.spec.ts', use: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } },
+    { name: 'ui', testMatch: '**/ui.spec.ts', use: { viewport: { width: 1440, height: 900 } } },
+    { name: 'desktop', testIgnore: '**/ui.spec.ts', use: { viewport: { width: 1440, height: 900 } } },
+    { name: 'mobile', testIgnore: ['**/motion.spec.ts', '**/ui.spec.ts'], use: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } },
   ],
   webServer: {
     command: 'node scripts/ops/preview.mjs',

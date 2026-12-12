@@ -14,7 +14,6 @@ on:
       - '.npmrc'
       - 'package*.json'
       - '*config.*'
-      - 'global.d.ts'
       - 'index.html'
   workflow_dispatch:
     inputs:
@@ -48,21 +47,22 @@ jobs:
         run: npm install --global npm@11.20.0
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
-      - name: Lint, build, typecheck tests and run Vitest
+      - name: Lint, build, typecheck tests and run Node tests
         run: npm run check
       - name: Apply dependency audit policy
         run: npm run audit:ci
-      - name: Install Chromium for explicitly requested browser work
-        if: github.event_name == 'workflow_dispatch' && inputs.suite != 'quick'
+      - name: Install Chromium for UI checks
         run: npx --no-install playwright install --with-deps chromium
+      - name: UI regression checks
+        run: npm run test:ui
       - name: Browser and accessibility checks
         if: github.event_name == 'workflow_dispatch' && inputs.suite == 'browser'
-        run: npm run test:browser
+        run: npm run test:browser -- --project=desktop --project=mobile
       - name: Performance report and resource safeguards
         if: github.event_name == 'workflow_dispatch' && inputs.suite == 'performance'
         run: npm run test:performance
       - name: Retain failure diagnostics briefly
-        if: failure() && github.event_name == 'workflow_dispatch' && inputs.suite != 'quick'
+        if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: website-failure-${{ github.run_id }}

@@ -1,0 +1,52 @@
+.features {
+  container-type: inline-size;
+  max-inline-size: var(--card-section-width);
+  margin-inline: auto;
+}
+.features h2 { margin-block-end: 0.5rem; }
+.featureCards {
+  display: grid;
+  grid-template-columns: min(100%, 21rem);
+  justify-content: center;
+  grid-auto-rows: 1fr;
+  gap: var(--grid-gap);
+  padding: 0;
+  margin: 1.5rem 0 0;
+  list-style: none;
+}
+@container (34.5rem <= inline-size < 52.5rem) {
+  .featureCards { grid-template-columns: repeat(2, minmax(0, 20rem)); }
+  .featureCard:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    box-sizing: border-box;
+    inline-size: calc((100% - var(--grid-gap)) / 2);
+  }
+}
+@container (inline-size >= 52.5rem) {
+  .featureCards { grid-template-columns: repeat(3, 1fr); }
+}
+.featureCard {
+  overflow-wrap: anywhere;
+  padding: 1.375rem min(1.5rem, 5vw) 1.625rem;
+}
+.featureCard h3 { font-size: 1.125rem; }
+.featureCard p {
+  margin: 0.625rem auto 0;
+  max-inline-size: 34ch;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+.img {
+  display: block;
+  margin: 0 auto 1rem;
+  max-inline-size: 100%;
+  object-fit: contain;
+}
+.article {
+  display: inline-block;
+  padding: 0.5rem;
+  color: var(--accent);
+  text-underline-offset: 0.25em;
+}
+.article:hover { color: white; }

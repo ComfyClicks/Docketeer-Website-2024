@@ -242,27 +242,27 @@ const people: readonly Contributor[] = [
   },
   {
     name: 'Christina Son',
-    linkedin: 'http://www.linkedin.com/in/christinason17',
+    linkedin: 'https://www.linkedin.com/in/christinason17',
     github: 'https://github.com/cson17',
   },
   {
     name: 'Austin Andrews',
-    linkedin: 'http://www.linkedin.com/in/austinandrews17',
+    linkedin: 'https://www.linkedin.com/in/austinandrews17',
     github: 'https://github.com/austinandrews',
   },
   {
     name: 'Fernando Luna',
-    linkedin: 'http://www.linkedin.com/in/fernando-luna',
+    linkedin: 'https://www.linkedin.com/in/fernando-luna',
     github: 'https://github.com/lunaf-github',
   },
   {
     name: 'Eric Lay',
-    linkedin: 'http://www.linkedin.com/in/ericlay14',
+    linkedin: 'https://www.linkedin.com/in/ericlay14',
     github: 'https://github.com/ericlay14',
   },
   {
     name: 'Dylan Feldman',
-    linkedin: 'http://www.linkedin.com/in/dylan-feldman',
+    linkedin: 'https://www.linkedin.com/in/dylan-feldman',
     github: 'https://github.com/dfeldman24',
   },
   {
@@ -327,7 +327,7 @@ const people: readonly Contributor[] = [
   },
   {
     name: 'Alex Smith',
-    linkedin: 'http://www.linkedin.com/in/ajsmith925',
+    linkedin: 'https://www.linkedin.com/in/ajsmith925',
     github: 'https://github.com/ajsmith925',
   },
   {

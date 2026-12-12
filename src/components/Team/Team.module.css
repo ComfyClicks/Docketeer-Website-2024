@@ -1,0 +1,59 @@
+.teamContainer {
+  max-inline-size: var(--card-section-width);
+  margin-inline: auto;
+}
+.featured, .othersContainer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--grid-gap);
+  padding: 0;
+  list-style: none;
+}
+.featured {
+  margin: 0 0 var(--section-space);
+}
+.profile, .person {
+  box-sizing: border-box;
+  flex: 0 1 min(202px, (100% - var(--grid-gap)) / 2);
+  min-inline-size: min(100%, 8.5rem);
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+}
+.profile {
+  container-type: inline-size;
+  padding-block-end: 0.5rem;
+}
+.profile p {
+  margin: 0.875rem 0.5rem 0.25rem;
+  color: white;
+  font-family: 'Prompt', sans-serif;
+}
+@container (inline-size < 10.25rem) {
+  .profile p { min-block-size: 2lh; }
+}
+.portrait {
+  display: block;
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+  object-fit: cover;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 1;
+}
+.othersContainer { margin: 2rem 0 0; }
+.person { flex-basis: min(10rem, (100% - var(--grid-gap)) / 2); }
+.person p { margin: 0; }
+.links { display: flex; justify-content: center; margin-block-start: auto; }
+.teamContainer a {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-inline-size: 36px;
+  min-block-size: 36px;
+  border-radius: 0.5rem;
+}
+.teamContainer a:hover { background: var(--surface-hover); }
+.github { inline-size: 19px; block-size: 19px; }
+@media (pointer: coarse) { .teamContainer a { min-inline-size: 44px; min-block-size: 44px; } }

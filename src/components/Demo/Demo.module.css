@@ -1,0 +1,64 @@
+.demoContainer {
+  display: grid;
+  grid-template-columns: minmax(21rem, 1fr) minmax(0, 2fr);
+  align-items: center;
+  gap: var(--grid-gap);
+}
+.mainContainer, .gifContainer { min-inline-size: 0; }
+.toggleContainer {
+  display: grid;
+  /* A multiple of four keeps both the two- and four-column layouts pixel-aligned. */
+  inline-size: round(down, 100%, 4px);
+  margin-inline: auto;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 12px;
+}
+button.toggle { padding-inline: 0.5rem; overflow-wrap: anywhere; }
+.gifs, .gifMobile {
+  display: block;
+  max-inline-size: 100%;
+  aspect-ratio: 16 / 9;
+  block-size: auto;
+  object-fit: contain;
+  background: var(--surface);
+  border-radius: var(--radius);
+  outline: 1px solid var(--border);
+}
+.gifs { inline-size: 100%; }
+.gifMobile { inline-size: min(100%, 50rem); margin-inline: auto; }
+.mediaFrame { display: grid; gap: 0.75rem; margin: 0; }
+.playbackIcon { inline-size: 12px; block-size: 12px; background: currentColor; }
+.playIcon { clip-path: polygon(15% 0, 100% 50%, 15% 100%); }
+.gifMobileButtonsBox {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  gap: 0.75rem;
+  max-inline-size: 20rem;
+  margin: 1rem auto;
+}
+.gifMobileButtonsBox button { padding-inline: 0.5rem; }
+.descriptions, .mobileDesc { margin: 1rem 0 0; text-wrap: pretty; }
+.action { margin: 0 0 1rem; }
+.mobile .mediaFrame { margin-block-end: 1rem; }
+.mobileDesc { max-inline-size: 45ch; margin-inline: auto; }
+.position { display: block; color: var(--accent); font-size: .875rem; margin-block-start: .25rem; }
+@media (max-width: 1100px) {
+  .demoContainer { grid-template-columns: minmax(0, 1fr); }
+  .gifContainer { inline-size: min(100%, 50rem); margin-inline: auto; }
+  .toggleContainer { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* All text options share a grid cell so the tallest one sets the row height. */
+.stableText {
+  display: grid;
+}
+.stableText > span { grid-area: 1 / 1; }
+.stableText > [aria-hidden='true'] { visibility: hidden; }
+
+.mobile { display: none; }
+.desktop[hidden], .mobile[hidden] { display: none; }
+@media (max-width: 700px) {
+  .desktop { display: none; }
+  .mobile { display: block; }
+}
