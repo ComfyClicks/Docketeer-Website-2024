@@ -1,43 +1,53 @@
-"""Decode start/middle/end samples and compare actual MP4 metadata with conversion.json."""
+"""Check the current demo assets, their source durations and full video decoding."""
+import argparse
+import hashlib
 import json
 from pathlib import Path
-import re
-import shutil
-import subprocess
-import tempfile
 
-ROOT = Path(__file__).resolve().parents[2]
-REPORT = ROOT / 'reports/media'
-magick = shutil.which('magick')
-if magick is None:
-    raise SystemExit('ImageMagick is required. Install it and make sure magick is on PATH.')
+from demos import DEMOS, OUTPUT, REPORTS, SOURCE, probe, run, tool
 
-records = json.loads((REPORT / 'conversion.json').read_text())['assets']
-results = []
-with tempfile.TemporaryDirectory(prefix='docketeer-media-check-') as directory:
-    temp = Path(directory)
-    executable = temp / 'check-video'
-    subprocess.run(['swiftc', str(ROOT / 'scripts/media/check-video.swift'), '-o', str(executable)], check=True)
-    samples = []
-    for record in records:
-        if 'video' not in record:
-            continue
-        duration = record['durationSeconds']
-        observations = []
-        for label, seconds in [('start', 0), ('middle', duration / 2), ('end', duration - 0.01)]:
-            # Decoder timebase is centiseconds, matching the source GIF timing.
-            seconds = int(seconds * 100) / 100
-            image = temp / f"{Path(record['video']).stem}-{label}.png"
-            output = subprocess.check_output([str(executable), str(ROOT / record['video']), str(seconds), str(image)], text=True).strip()
-            match = re.fullmatch(r'duration ([\d.]+); decoded (\d+)x(\d+)', output)
-            assert match, output
-            actual_duration, width, height = float(match[1]), int(match[2]), int(match[3])
-            assert abs(actual_duration - duration) < 0.011, output
-            assert (width, height) == (record['videoWidth'], record['videoHeight']), output
-            observations.append({'sampleSeconds': seconds, 'actualDurationSeconds': actual_duration, 'width': width, 'height': height})
-            if label == 'middle':
-                samples.append(image)
-        results.append({'video': record['video'], 'decodedSamples': observations})
-    subprocess.run([magick, 'montage', *map(str, samples), '-set', 'label', '%f', '-label', '%f', '-font', '/System/Library/Fonts/Supplemental/Arial.ttf', '-pointsize', '12', '-geometry', '400x260+6+20', '-tile', '3x', str(REPORT / 'decoded-middle-frames.jpg')], check=True)
-(REPORT / 'decode-validation.json').write_text(json.dumps(results, indent=2) + '\n')
-print(f'Validated {len(results)} videos: start/middle/end decode, dimensions, durations.')
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--output-dir', type=Path, default=OUTPUT,
+                        help='Validate assets generated in a separate review directory.')
+    args = parser.parse_args()
+    output = args.output_dir.resolve()
+    ffmpeg = tool('ffmpeg')
+    tool('ffprobe')
+    records = []
+    expected = {name for demo in DEMOS for name in demo.files}
+    actual = {path.name for path in output.iterdir() if path.is_file()}
+    if actual != expected:
+        raise SystemExit(f'Demo asset mismatch. Missing: {sorted(expected - actual)}; unexpected: {sorted(actual - expected)}')
+    for demo in DEMOS:
+        duration = float(probe(SOURCE / demo.source, gif=True)['format']['duration'])
+        for name in demo.files:
+            path = output / name
+            data = probe(path)
+            if len(data['streams']) != 1:
+                raise SystemExit(f'{name}: expected one video/image stream with no audio')
+            stream = data['streams'][0]
+            codec = 'webp' if name.endswith('.webp') else 'av1' if name.endswith('-av1.mp4') else 'h264'
+            if (stream['codec_name'], stream['width'], stream['height']) != (codec, demo.width, demo.height):
+                raise SystemExit(f'{name}: wrong codec or dimensions')
+            if codec != 'webp':
+                if abs(float(data['format']['duration']) - duration) > 0.1:
+                    raise SystemExit(f'{name}: duration differs from its source GIF')
+                if codec == 'av1' and stream['level'] != 4:
+                    raise SystemExit(f'{name}: expected AV1 level 3.0 to match the website codec hint')
+                if stream['pix_fmt'] != 'yuv420p':
+                    raise SystemExit(f'{name}: expected 8-bit 4:2:0 video')
+            # Decode the entire video/image, failing on any corrupt frame.
+            run(ffmpeg, '-nostdin', '-v', 'error', '-xerror', '-threads', '2', '-i', path,
+                '-map', '0:v:0', '-f', 'null', '-')
+            records.append({'file': str(path), 'codec': codec, 'width': stream['width'], 'height': stream['height'],
+                            'bytes': path.stat().st_size, 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()})
+        print(f'Validated {demo.name}', flush=True)
+    REPORTS.mkdir(parents=True, exist_ok=True)
+    (REPORTS / 'decode-validation.json').write_text(json.dumps(records, indent=2) + '\n')
+    print(f'Validated all {len(records)} website demo assets.')
+
+
+if __name__ == '__main__':
+    main()

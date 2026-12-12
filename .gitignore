@@ -24,10 +24,11 @@ dist-ssr
 *.sln
 *.sw?
 
-# Vitest reports and artifacts
-.vitest/
-
 # Generated validation reports
 reports/
 test-results/
 playwright-report/
+
+# Python media-tool caches
+__pycache__/
+*.py[cod]

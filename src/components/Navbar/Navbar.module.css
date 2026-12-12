@@ -1,0 +1,66 @@
+.navbar {
+  position: fixed;
+  inset-block-start: 0;
+  inline-size: 100%;
+  z-index: 10;
+  /* Safe default when scroll-driven animations are unavailable. */
+  background: #000005;
+}
+@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+  .navbar {
+    background: transparent;
+  }
+  .navbar::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: #000005;
+    animation: navigationSurface 1ms linear both;
+    animation-timeline: scroll(block root);
+    animation-range: 0px 24px;
+  }
+}
+@keyframes navigationSurface {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.navbarContainer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: 90px;
+  padding-inline: 3rem;
+  gap: 1rem;
+}
+.left { display: flex; align-items: center; gap: 8px; }
+.name { font-family: Prompt, sans-serif; font-size: 1.75rem; font-weight: 700; margin: 0; padding: 0; }
+.links {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.links a { display: flex; align-items: center; padding: 0.5rem; color: inherit; text-decoration: none; min-block-size: 28px; }
+.links a:hover { color: #9ab4fb; }
+.menuButton { display: none; }
+@media (max-width: 1000px) {
+  .navbarContainer { padding-inline: 0.75rem; flex-wrap: wrap; gap: 0.5rem; }
+  .left { min-inline-size: 0; max-inline-size: 100%; }
+  .name { font-size: 1.6rem; overflow-wrap: anywhere; }
+  .menuButton { display: inline-flex; }
+  .links {
+    display: none;
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline: 0;
+    max-block-size: calc(100dvh - var(--navigation-height, 90px));
+    overflow-y: auto;
+    background: #000005;
+    padding: 0.5rem 0.75rem;
+  }
+  .links a { min-block-size: 28px; }
+  .open { display: flex; flex-direction: column; align-items: stretch; }
+}

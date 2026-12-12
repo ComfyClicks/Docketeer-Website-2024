@@ -16,12 +16,14 @@ npm run dev -- --host 127.0.0.1
 
 Open the URL printed by Vite. Preview a production build with `npm run build`, then `npm run preview -- --host 127.0.0.1`. Keep local servers on loopback.
 
+The build generates static HTML from small TypeScript template functions. Visitors receive plain JavaScript for navigation, demo playback and animation. Keep markup in the components and browser behavior in their matching TypeScript modules. Use the `html` tag from `src/html.ts` to compose templates; it escapes text and quoted attribute values. The development server renders the same templates and reloads the page when source files change.
+
 ## Project structure
 
 - `src/components/`: page sections, shared components and content data.
 - `src/assets/`: source images and media, plus optimized variants.
 - `public/`: static files, including crawl resources and social-sharing artwork.
-- `tests/unit/`: unit and component tests.
+- `tests/unit/`: Node logic tests and HTML template checks.
 - `tests/e2e/`: Playwright browser and accessibility checks.
 - `scripts/`: CI policies, media processing and deployment verification.
 - `docs/2026-REFACTOR.md`: refactor rationale and results.
@@ -35,7 +37,7 @@ npm run check
 npm run audit:ci
 ```
 
-`check` runs Oxlint, the TypeScript checks and production build, Vitest, and CI-policy tests. Use `npm run test:watch` during development. Vitest uses the Vite pipeline without a separate Babel test transform.
+`check` runs Oxlint, the TypeScript checks and production build, Node logic tests, and CI-policy tests. Use `npm run test:watch` during development. Node runs the TypeScript tests directly; use explicit `.ts` extensions when importing source files in those tests.
 
 For browser/accessibility checks and performance measurements, install Chromium once, then build before testing:
 
@@ -46,7 +48,9 @@ npm run test:browser
 npm run test:performance
 ```
 
-Automatic GitHub Actions checks run for relevant pull requests targeting `master`. Additional browser or performance checks are available through **Actions → Website checks → Run workflow**. These heavier checks run manually; there are no scheduled runs. Generated reports remain in ignored `reports/`, `playwright-report/` and `test-results/` directories.
+`test:browser` includes the UI regression checks and the broader desktop/mobile browser suite. Use `npm run test:ui` to run just the UI regression checks.
+
+Automatic GitHub Actions checks run for relevant pull requests targeting `master`, including the Playwright UI regression checks. Additional desktop/mobile browser or performance checks are available through **Actions → Website checks → Run workflow**. There are no scheduled runs. Generated reports remain in ignored `reports/`, `playwright-report/` and `test-results/` directories.
 
 Dependency audit rules are in `scripts/ci/audit.mjs`, with regression tests alongside it. The policy rejects production vulnerabilities and unexpected development advisories. Its narrow historical Picomatch exception expires December 17, 2026; review the advisory and dependency paths before changing or extending it. Do not run `npm audit fix` as part of setup.
 
@@ -60,30 +64,16 @@ python3 scripts/media/optimize-static.py
 
 This regenerates portraits and logos using ImageMagick (`magick`) and `cwebp` on PATH. Inspect the resulting crops and review the asset diff.
 
-Demo conversion is a separate macOS workflow requiring Python 3, Swift command-line tools, ImageMagick and `cwebp`:
+Demo conversion requires Python 3.10+ and FFmpeg/ffprobe on PATH. FFmpeg must include the `libx264`, `libaom-av1` and `libwebp` encoders. The demo definitions in `scripts/media/demos.py` cover exactly the eight demos used by the website.
+
+Generate and verify a separate set for review:
 
 ```sh
-python3 scripts/media/convert-demos.py
-python3 scripts/media/verify-demos.py
+python3 scripts/media/convert-demos.py --output-dir reports/media/review
+python3 scripts/media/verify-demos.py --output-dir reports/media/review
 ```
 
-The verification script requires ImageMagick (`magick`) on PATH. Conversion regenerates demo outputs and `reports/media/conversion.json`, which verification consumes. Review posters and playback before accepting regenerated media; some legacy GIFs are intentionally preserved for visual fidelity.
-
-Data Visualization, Time-Series and Configurations use 960 × 540 H.264 encodes of their original GIFs. To regenerate them, use FFmpeg with libx264:
-
-```sh
-ffmpeg -min_delay 1 -ignore_loop 1 -i src/assets/demos/imageTab3-new.gif -an \
-  -vf 'pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=0x0c1020,scale=960:540:flags=lanczos:out_color_matrix=bt709,format=yuv420p,fps=30' \
-  -filter_threads 2 -c:v libx264 -preset slow -crf 23 -g 60 -threads 2 \
-  -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv \
-  -movflags +faststart src/assets/demos/optimized/recordings/time-series-540p-h264.mp4
-
-ffmpeg -nostdin -v error -min_delay 1 -ignore_loop 1 -i src/assets/demos/configuration.gif -an \
-  -vf 'scale=960:540:force_original_aspect_ratio=decrease:force_divisible_by=2:flags=lanczos:out_color_matrix=bt709,format=yuv420p,pad=960:540:(ow-iw)/2:(oh-ih)/2:color=0x0c1020,fps=30' \
-  -filter_threads 2 -c:v libx264 -preset slow -crf 23 -g 60 -threads 2 -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -movflags +faststart src/assets/demos/optimized/recordings/configurations-tight-540p-h264.mp4
-```
-
-For Data Visualization, use the Time-Series command with input `src/assets/demos/imageTab2-new.gif` and output `src/assets/demos/optimized/recordings/data-visualization-540p-h264.mp4`.
+Compare posters and playback with the current site before copying the reviewed files into `src/assets/demos/optimized/recordings/`. Omit `--output-dir` to generate or verify that directory directly. The tools produce only the current H.264/AV1 videos and WebP posters. Verification checks codecs, dimensions, source durations and complete decoding. Detailed results go in ignored `reports/media/`.
 
 ## Deployment
 

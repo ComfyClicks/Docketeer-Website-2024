@@ -1,6 +1,37 @@
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect } from './fixtures';
 
+test('the hero loads before scripts and startup keeps the existing image', async ({ page }, testInfo) => {
+  let releaseScripts!: () => void;
+  const scriptsReady = new Promise<void>(resolve => { releaseScripts = resolve; });
+  await page.route('**/*.js', async route => {
+    await scriptsReady;
+    await route.continue();
+  });
+  try {
+    await page.goto('/', { waitUntil: 'commit' });
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Introducing Docketeer XX');
+    const hero = page.locator('#home img');
+    await expect(hero).toBeVisible();
+    await expect.poll(() => hero.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+    const original = await hero.elementHandle();
+
+    releaseScripts();
+    await page.waitForLoadState('networkidle');
+    expect(await original!.evaluate(image => image === document.querySelector('#home img'))).toBe(true);
+    if (testInfo.project.name === 'mobile') {
+      const menu = page.getByRole('button', { name: 'Menu', exact: true });
+      await menu.click();
+      await expect(menu).toHaveAttribute('aria-expanded', 'true');
+    } else {
+      await page.getByRole('button', { name: 'Images', exact: true }).click();
+      await expect(page.getByRole('figure', { name: 'Images demo', exact: true })).toBeVisible();
+    }
+  } finally {
+    releaseScripts();
+  }
+});
+
 test('navigation gains a readable surface over scrolled content', async ({ page }) => {
   await page.goto('/');
   const navigation = page.getByRole('navigation', { name: 'Primary' });
@@ -69,7 +100,13 @@ test('switching demos keeps navigation and the next section in place', async ({ 
   const nextTop = await documentTop(nextSection);
   const names = ['Images', 'Data Visualization', 'Time-Series', 'Metrics', 'Cluster Metrics', mobile ? 'Configuration' : 'Configurations', 'Others', 'Containers'];
 
-  if (!mobile) {
+  if (mobile) {
+    const previous = await page.getByRole('button', { name: 'Previous demo' }).boundingBox();
+    const next = await control.boundingBox();
+    expect(previous!.width).toBe(next!.width);
+    expect(previous!.height).toBeGreaterThanOrEqual(44);
+    expect(next!.height).toBeGreaterThanOrEqual(44);
+  } else {
     const height = await control.evaluate(element => element.getBoundingClientRect().height);
     for (const name of names) {
       const button = page.getByRole('button', { name, exact: true });
@@ -202,6 +239,41 @@ test('security headers and disabled local telemetry preserve the public page', a
   expect(headers['permissions-policy']).toBe('camera=(), microphone=(), geolocation=()');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   expect(monitoringRequests).toEqual([]);
+});
+
+test('offscreen demos pause and resume without overriding Stop or reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/#demo');
+  const figure = page.getByRole('figure', { name: 'Containers demo', exact: true });
+  const video = figure.locator('video');
+  const showDemo = () => figure.scrollIntoViewIfNeeded();
+  const leaveDemo = () => page.locator('#home').scrollIntoViewIfNeeded();
+  await showDemo();
+  await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.currentTime)).toBeGreaterThan(0);
+
+  await leaveDemo();
+  await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.paused)).toBe(true);
+  const pausedTime = await video.evaluate((element: HTMLVideoElement) => element.currentTime);
+  // Playback must remain suspended while the player is outside the viewport.
+  await page.waitForTimeout(300);
+  expect(await video.evaluate((element: HTMLVideoElement) => element.currentTime)).toBe(pausedTime);
+  await showDemo();
+  await expect(figure.getByRole('button', { name: 'Stop Containers demonstration' })).toBeVisible();
+  await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.currentTime)).not.toBe(pausedTime);
+
+  await figure.getByRole('button', { name: 'Stop Containers demonstration' }).click();
+  await leaveDemo();
+  await showDemo();
+  await expect(figure.getByRole('button', { name: 'Play Containers demonstration' })).toBeVisible();
+  expect(await video.evaluate((element: HTMLVideoElement) => element.paused && element.currentTime === 0)).toBe(true);
+
+  await figure.getByRole('button', { name: 'Play Containers demonstration' }).click();
+  await leaveDemo();
+  await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.paused)).toBe(true);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await showDemo();
+  await expect(figure.getByRole('button', { name: 'Play Containers demonstration' })).toBeVisible();
+  expect(await video.evaluate((element: HTMLVideoElement) => element.paused && element.currentTime === 0)).toBe(true);
 });
 
 test('all demos autoplay in view and stop on request or reduced motion', async ({ page }, testInfo) => {

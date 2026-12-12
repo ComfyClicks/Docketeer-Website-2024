@@ -2,7 +2,6 @@
   "compilerOptions": {
     "target": "ES2022",
     "module": "ESNext",
-    "jsx": "react-jsx",
     "esModuleInterop": true,
     "lib": [
       "dom",
@@ -23,7 +22,6 @@
   },
   "include": [
     "src/**/*",
-    "global.d.ts",
     "vite.config.ts"
   ]
 }

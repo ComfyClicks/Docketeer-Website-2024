@@ -5,7 +5,7 @@ import path from 'node:path';
 
 const advisory = 'https://github.com/advisories/GHSA-fc5q-39xc-vjpf';
 const expires = '2026-12-17T00:00:00Z';
-const affected = new Set(['picomatch', '@parcel/watcher', '@vitejs/plugin-react', 'fdir', 'tinyglobby', 'vite', 'vitest']);
+const affected = new Set(['picomatch', '@parcel/watcher', 'fdir', 'tinyglobby', 'vite']);
 
 function validateReport(report) {
   if (report?.error || report?.auditReportVersion !== 2 || !report.vulnerabilities ||
