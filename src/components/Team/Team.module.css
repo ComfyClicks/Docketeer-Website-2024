@@ -1,36 +1,59 @@
-.teamContainer { padding: 3rem 1rem 5rem; }
-.teamContainer h2 { margin-block-end: 3rem; }
-.docketeerXVIIContainer {
-  padding: 0;
-  margin: 0 auto 3rem;
-  max-inline-size: 70rem;
+.teamContainer {
+  max-inline-size: var(--card-section-width);
+  margin-inline: auto;
+}
+.featured, .othersContainer {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 2rem;
-  list-style: none;
-}
-.osp4box {
-  inline-size: 200px;
-  max-inline-size: 100%;
-  padding-block-end: 1rem;
-  box-shadow: 0 6px 18px rgb(0 0 0 / 36%);
-  outline: 1px solid #33415f;
-  background: linear-gradient(155deg, #161f35, #0c1020 72%);
-  border-radius: 12px;
-}
-.osp4Pic { border-start-start-radius: 12px; border-start-end-radius: 12px; object-fit: cover; inline-size: 100%; block-size: auto; aspect-ratio: 1; }
-.othersContainer {
-  max-inline-size: 76rem;
-  margin: 3rem auto 0;
+  gap: var(--grid-gap);
   padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
-  gap: 1rem;
   list-style: none;
 }
-.person { margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
-.links { display: flex; justify-content: center; }
-.teamContainer a { display: inline-flex; justify-content: center; align-items: center; min-inline-size: 32px; min-block-size: 32px; }
+.featured {
+  margin: 0 0 var(--section-space);
+}
+.profile, .person {
+  box-sizing: border-box;
+  flex: 0 1 min(202px, (100% - var(--grid-gap)) / 2);
+  min-inline-size: min(100%, 8.5rem);
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+}
+.profile {
+  container-type: inline-size;
+  padding-block-end: 0.5rem;
+}
+.profile p {
+  margin: 0.875rem 0.5rem 0.25rem;
+  color: white;
+  font-family: 'Prompt', sans-serif;
+}
+@container (inline-size < 10.25rem) {
+  .profile p { min-block-size: 2lh; }
+}
+.portrait {
+  display: block;
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+  object-fit: cover;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 1;
+}
+.othersContainer { margin: 2rem 0 0; }
+.person { flex-basis: min(10rem, (100% - var(--grid-gap)) / 2); }
+.person p { margin: 0; }
+.links { display: flex; justify-content: center; margin-block-start: auto; }
+.teamContainer a {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-inline-size: 36px;
+  min-block-size: 36px;
+  border-radius: 0.5rem;
+}
+.teamContainer a:hover { background: var(--surface-hover); }
 .github { inline-size: 19px; block-size: 19px; }
 @media (pointer: coarse) { .teamContainer a { min-inline-size: 44px; min-block-size: 44px; } }

@@ -22,15 +22,15 @@
   },
   "dependencies": {
     "@vercel/analytics": "2.0.1",
-    "@vercel/speed-insights": "2.1.0"
+    "@vercel/speed-insights": "2.1.1"
   },
   "devDependencies": {
-    "@axe-core/playwright": "4.14.0",
-    "@playwright/test": "1.65.1",
-    "@types/node": "^24",
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.0",
+    "@types/node": "^26",
     "jsdom": "^31.0.1",
-    "lighthouse": "13.6.0",
-    "oxlint": "~1.94.0",
+    "lighthouse": "13.8.0",
+    "oxlint": "~1.97.0",
     "typescript": "~7.0.2",
     "vite": "^8.3.8"
   },

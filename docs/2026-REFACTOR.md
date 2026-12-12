@@ -1,20 +1,55 @@
-# Docketeer website modernization
+# Docketeer's 2026 website refactor
 
-Docketeer's public website was modernized by removing unnecessary dependencies and updating the remaining ones, bringing the site up to date and improving security. The changes also reduced downloads, improved the mobile experience, and made navigation and demos easier to use while keeping the site's branding and content.
+Docketeer's home page used to load React, a 3D engine for the stars and animated GIFs for the demos. Now the browser gets the page as HTML. It can start loading the whale right away and wait to download a demo until someone scrolls to it or presses Play.
 
 ## What changed
 
-- Updated Vite, TypeScript and the remaining dependencies. Added linting and type checks, and replaced the old Jest/Babel test setup with Node's built-in test runner and Playwright.
-- Replaced React with static HTML templates and plain JavaScript controls, removing it from the site, build and tests. The hero can load without waiting for scripts.
-- Removed unused dependencies, outdated media and duplicate artwork, replaced Sass with plain CSS and CSS Modules, and replaced the Three.js background with a smaller Canvas star field.
-- Optimized images, converted animated demos to video, and hosted fonts locally. Updated media tools to generate only the files used by the site. Demo videos download when they come into view or someone presses Play.
-- Fixed mobile navigation, section links, keyboard focus and responsive layouts. Added consistent playback controls and support for reduced motion.
-- Reduced background animation work and added a pause button. Demo videos pause offscreen and resume without overriding Stop or reduced-motion preferences.
-- Shared repeated content and components. Improved search and social-sharing metadata, added security headers, and added optional privacy-aware monitoring.
+We kept the original dark gradient and stars, made the whale a little smaller and added an illustration for each feature. The feature and team cards sit in narrower rows. When the last profile ends up in a row by itself, it stays centered.
 
-## Before and after
+The navigation highlights the section you're reading. You can open the mobile menu with a keyboard, and the fixed header leaves room for the focused link or heading.
 
-These saved PageSpeed Insights reports compare the original live website with the deployed refactor. Both used Lighthouse 13.6.0 and Chromium 157, with a simulated mobile device on slow 4G and a desktop profile. Each column represents one lab run, not real-user data.
+Each of the eight demos has a WebP poster and a video. Videos pause when you scroll past them. If you press Stop, scrolling back won't start them again. The star field has its own pause button. Both the stars and the demos respect your device's reduced motion setting.
+
+## How the site works
+
+Vite builds the page from TypeScript templates. CSS Modules replaced Sass, and a canvas draws the stars in place of Three.js. The site serves its own fonts and includes social previews and security headers. Analytics and Speed Insights are off by default.
+
+We moved the tests from Jest and Babel to Node's built-in test runner and Playwright. The browser tests cover everyday tasks like choosing a demo with a keyboard and reading the cards with enlarged text.
+
+## Local build on December 12, 2026
+
+We built the updated site from the working tree based on `edc4c36`, including the new artwork, layout changes and dependency updates. We ran `npm ci` and `npm run check` on macOS 26.7.1 with Node.js 26.12.1 and npm 11.20.0.
+
+The table compares uncompressed files on disk. The first row counts every file in `dist/`, including recordings that visitors may never play. The second counts the JavaScript referenced by `dist/index.html`. The original figures come from an archived build of `22d612c` using the same Node and npm versions.
+
+| Files | Original build | December 12 build |
+| --- | ---: | ---: |
+| Entire site | 94.64 MB | 8.61 MB |
+| Initial JavaScript | 671.3 kB | 11.5 kB |
+
+Linting, type checks and the production build passed, along with 16 unit tests, nine CI policy tests and 38 Chromium tests. The dependency audit found no known vulnerabilities. The media verifier decoded all 21 video and poster files.
+
+### Local performance
+
+We ran `npm run test:performance` against the local production preview using Lighthouse 13.8.0 and Chromium 160.0.8195.19. Each profile used Lighthouse's default simulated throttling and three cold page loads. The table shows the median for each metric.
+
+| Metric | Mobile | Desktop |
+| --- | ---: | ---: |
+| Performance score | 89 | 100 |
+| Accessibility score | 100 | 100 |
+| Best practices score | 100 | 100 |
+| SEO score | 100 | 100 |
+| Largest contentful paint | 1.86 s | 0.53 s |
+| Total blocking time | 402 ms | 0 ms |
+| Layout shift (CLS) | 0.001 | 0.002 |
+
+The three mobile scores were 64, 92 and 89. The first run recorded nearly seven seconds of blocking time. Lighthouse flagged a slower CPU than expected on the other two runs. Desktop scored 100 each time. These local tests can't tell us how the site performs on visitors' phones. The automated accessibility checks also leave room for manual testing with a keyboard and screen reader.
+
+In a separate network check, we loaded the local preview with the cache disabled at 390 × 844 and 1440 × 900. At both sizes, the browser loaded 11,543 bytes of decoded JavaScript and requested no GIFs or MP4s before scrolling.
+
+## Earlier PageSpeed Insights results
+
+These saved reports compare two earlier deployments of [docketeer.io](https://docketeer.io/), before and after the original refactor. Each column comes from one lab run with Lighthouse 13.6.0 and Chromium 157. The mobile runs simulated slow 4G. The results describe those deployments only. PageSpeed's download figures count what the browser requested during the test.
 
 | Metric | Mobile before | Mobile after | Desktop before | Desktop after |
 | --- | ---: | ---: | ---: | ---: |
@@ -23,25 +58,10 @@ These saved PageSpeed Insights reports compare the original live website with th
 | Best practices score | 96 | 100 | 73 | 100 |
 | SEO score | 73 | 100 | 73 | 100 |
 | Main content loading time (LCP) | 2.4 s | 1.8 s | 0.9 s | 0.4 s |
-| Browser blocking time | 230 ms | 0 ms | 620 ms | 0 ms |
-| Layout shift (CLS; lower is better) | 0.250 | 0.070 | 1.327 | 0.001 |
+| Total blocking time | 230 ms | 0 ms | 620 ms | 0 ms |
+| Layout shift (CLS) | 0.250 | 0.070 | 1.327 | 0.001 |
 | Data downloaded (KiB) | 16,438 | 218 | 8,132 | 217 |
 
 The reports are available for [mobile before](https://pagespeed.web.dev/analysis/https-docketeer-io/i0lpiykegx?hl=en&form_factor=mobile), [mobile after](https://pagespeed.web.dev/analysis/https-docketeer-io/21bvr2s97g?form_factor=mobile), [desktop before](https://pagespeed.web.dev/analysis/https-docketeer-io/i0lpiykegx?hl=en&form_factor=desktop) and [desktop after](https://pagespeed.web.dev/analysis/https-docketeer-io/21bvr2s97g?form_factor=desktop).
 
-Local build sizes compare the archived original (`22d612c`) with the current working tree. Both used Node 26.12.1 and npm 11.20.0. These are uncompressed file sizes, separate from the download figures above.
-
-| Build size | Before | After |
-| --- | ---: | ---: |
-| Complete website build | 94.64 MB | 8.58 MB |
-| Initial JavaScript | 671.3 kB | 11.1 kB |
-
-## Latest checks
-
-The current working tree passed linting, type checks, the production build, 16 Node logic tests, nine CI-policy tests and 33 Chromium browser tests. All 26 previous unit-test cases were retained: 16 run in Node and ten now run in Playwright alongside the existing browser tests. The dependency audit found no vulnerabilities. Five before-and-after screenshot pairs matched exactly across desktop, mobile and narrow layouts.
-
-Local Lighthouse performance scores were 100 on mobile and desktop. These are medians of three cold runs per profile on macOS, using Node 26.12.1, npm 11.20.0, Chromium 159 and Lighthouse 13.6.0 with simulated mobile and desktop throttling. They are separate from the live-site comparison above. Moving the tests removed 31 development packages; it does not itself make the website faster.
-
-A local playback check also confirmed that videos stop decoding frames when scrolled offscreen. Actual hidden-tab transitions and physical-device behavior still need manual testing. Automated accessibility scores do not establish full accessibility compliance.
-
-See [README](../README.md) for setup, checks and deployment instructions. Detailed reports and measurement evidence are kept outside the repository in the Docketeer Website archive.
+See the [README](../README.md) for instructions on running the checks and releasing the site.

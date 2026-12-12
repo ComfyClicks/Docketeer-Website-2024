@@ -1,4 +1,8 @@
-.getStartedDisplay { padding: 5rem 1rem; display: flex; flex-direction: column; align-items: center; }
-.getStartedDisplay p { max-inline-size: 45rem; }
-.buttonContainer { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
-.logo { inline-size: 14px; block-size: auto; }
+.getStartedDisplay {
+  --action-min: 16rem;
+  --action-group-width: 33rem;
+}
+.getStartedDisplay p { max-inline-size: 56ch; margin: 0 auto 1.75rem; text-wrap: balance; }
+.getStartedDisplay a { inline-size: min(100%, var(--action-min)); justify-self: center; }
+.logo, .dockerLogo { inline-size: 14px; block-size: auto; }
+.dockerLogo { filter: brightness(0); }

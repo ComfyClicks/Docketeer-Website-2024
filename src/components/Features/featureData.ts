@@ -13,46 +13,46 @@ export const featureData: readonly FeatureRecord[] = [
     {
       header: 'Container Management',
       img: containers,
-      info: 'Create, start, stop, and delete Docker containers all in one place',
+      info: 'Create, start, stop, and delete Docker containers in one place.',
     },
     {
       header: 'Network Management',
       img: network,
-      info: 'Network support and intuitive visualization for seamless container networking',
+      info: 'See how containers connect across your Docker networks.',
     },
     {
       header: 'Image Management',
       img: images,
-      info: 'Easily view, run, and remove Docker images and explore vulnerabilities for each image',
+      info: 'View, run, and remove Docker images or check for vulnerabilities.',
     },
     {
       header: 'Container Metrics',
       img: metrics,
-      info: 'Access and save metrics related to containers in a dashboard with rich visualizations',
+      info: 'Chart resource usage and save metrics for each container.',
     },
     {
       header: 'Snapshots',
       img: snapshot,
-      info: 'View and compare previously captured container metrics',
+      info: 'Compare saved metrics to see how resource usage changes over time.',
     },
     {
       header: 'Cluster Metrics',
       img: kubernetes,
-      info: 'Access metrics related to Kubernetes clusters in a dashboard with rich visualizations',
+      info: 'Monitor Kubernetes nodes and kubelets from a single dashboard.',
     },
     {
       header: 'Detailed Process Logs',
       img: logs,
-      info: 'View, search and download process logs related to containers',
+      info: 'Search container logs and download them for later review.',
     },
     {
       header: 'System Prune',
       img: prune,
-      info: 'Clear up unused images or networks to ensure optimized performance',
+      info: 'Free up space by removing unused Docker images and networks.',
     },
     {
       header: 'Prometheus Configurations',
       img: configurations,
-      info: 'Dynamically configure Prometheus targets to scrape data',
+      info: 'Choose which targets Prometheus scrapes for metrics.',
     },
   ];

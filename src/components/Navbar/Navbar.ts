@@ -11,11 +11,11 @@ const sections = [['home', 'Home'], ['features', 'Features'], ['demo', 'Demo'], 
 export default function Navbar() {
   return html`<nav class="${styles.navbar}" aria-label="Primary">
     <div class="${styles.navbarContainer}">
-      <div class="${styles.left}"><p class="${styles.name}">Docketeer</p><img width="45" height="43" src="${docker}" srcset="${dockerMedium} 2x, ${dockerLarge} 3x" alt=""></div>
+      <a class="${styles.brand}" href="#home"><img width="45" height="43" src="${docker}" srcset="${dockerMedium} 2x, ${dockerLarge} 3x" alt="">Docketeer</a>
       <button type="button" class="siteButton ${styles.menuButton}" aria-expanded="false" aria-controls="primary-links">Menu</button>
       <ul id="primary-links" class="${styles.links}">
         ${sections.map(([id, label]) => html`<li><a href="#${id}">${label}</a></li>`)}
-        <li><a href="https://github.com/open-source-labs/Docketeer-Extension" aria-label="Docketeer on GitHub" target="_blank" rel="noopener noreferrer"><img width="23" height="23" src="${github}" alt=""></a></li>
+        <li class="${styles.social}"><a href="https://github.com/open-source-labs/Docketeer-Extension" aria-label="Docketeer on GitHub" target="_blank" rel="noopener noreferrer"><img width="23" height="23" src="${github}" alt=""></a></li>
         <li><a href="https://www.linkedin.com/company/docketeer/" aria-label="Docketeer on LinkedIn" target="_blank" rel="noopener noreferrer">${LinkedInIcon({size: 23, className: 'bi bi-linkedin'})}</a></li>
       </ul>
     </div>

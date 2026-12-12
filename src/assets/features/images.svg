@@ -1,15 +1,7 @@
-<?xml version="1.0" encoding="utf-8"?>
-
-<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1 Tiny//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11-tiny.dtd" [
-	<!ENTITY ns_flows "http://ns.adobe.com/Flows/1.0/">
-	<!ENTITY ns_extend "http://ns.adobe.com/Extensibility/1.0/">
-	<!ENTITY ns_ai "http://ns.adobe.com/AdobeIllustrator/10.0/">
-	<!ENTITY ns_graphs "http://ns.adobe.com/Graphs/1.0/">
-]>
-<!-- Uploaded to: SVG Repo, www.svgrepo.com, Generator: SVG Repo Mixer Tools -->
-<svg fill="rgb(154, 180, 251)" version="1.1" baseProfile="tiny" id="Layer_1" xmlns:x="&ns_extend;" xmlns:i="&ns_ai;" xmlns:graph="&ns_graphs;"
-	 xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:a="http://ns.adobe.com/AdobeSVGViewerExtensions/3.0/"
-	  width="72px" height="75px" viewBox="0 0 42 42" xml:space="preserve">
-<path fillRule="evenodd" d="M22.5,1.5h-14c-2.55,0-3,0.561-3,3v32c0,2.49,0.55,3,3,3h24c2.5,0,3-0.47,3-3v-22h-13V1.5z M35.5,11.5
-	l-10-10v10H35.5z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 72" fill="#173965" stroke="#9ecbff" stroke-width="1.8" stroke-linejoin="round">
+  <path d="M28 50 60 35l32 15-32 15Z" stroke="#669fea"/>
+  <path d="M28 36 60 21l32 15-32 15Z" fill="#23559a"/>
+  <path d="M28 22 60 7l32 15-32 15Z" fill="#3774be" stroke="#b9e7ff"/>
+  <path d="m48 22 12-5.5L72 22l-12 5.5Z" fill="#9ecbff" stroke="#b9e7ff"/>
+  <path d="M28 27v18m64-18v18" stroke-dasharray="3 4" stroke="#669fea"/>
 </svg>

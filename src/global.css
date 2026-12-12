@@ -17,22 +17,41 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-:root { --surface-blue: #0c1020; }
+:root {
+  --page-width: 70rem;
+  --card-section-width: 58rem;
+  --gutter: clamp(1rem, 4vw, 2rem);
+  --section-space: clamp(3rem, 6vw, 5rem);
+  --grid-gap: clamp(1rem, 2vw, 1.5rem);
+  --accent: #a2ceff;
+  --copy: #c7d5ec;
+  --surface: #090d1b;
+  --surface-hover: #152038;
+  --surface-active: #1b3050;
+  --border: #293953;
+  --radius: 12px;
+}
 
 body {
   margin: 0;
   padding: 0;
-  color: white;
+  color: var(--copy);
   text-align: center;
   font-family: 'Open Sans', sans-serif;
   background: #000019 linear-gradient(to bottom, #000000, #000019) fixed;
-  line-height: 1.5;
+  line-height: 1.6;
   width: 100%;
 }
 
 /* Reserve the initial page shell so the static footer does not flash above */
 /* the content while the page loads. The page is always taller than a viewport. */
 #root { min-block-size: 100svh; }
+main, footer {
+  max-inline-size: var(--page-width);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.pageSection + .pageSection { padding-block: var(--section-space); }
 
 canvas {
   position: fixed;
@@ -45,17 +64,38 @@ h1,
 h2,
 h3 {
   font-family: 'Prompt', sans-serif;
+  color: white;
+  font-weight: 500;
+  line-height: 1.25;
+  margin: 0;
   padding: 0;
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
-h2 { font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem); }
+h2 {
+  margin-block-end: 2rem;
+  font-size: clamp(1.75rem, 1.25rem + 1.25vw, 2.25rem);
+}
+h3 { font-size: 1.25rem; }
+.actionLinks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--action-min, 8.5rem)), 1fr));
+  grid-auto-rows: 1fr;
+  inline-size: round(down, 100%, 2px);
+  max-inline-size: var(--action-group-width, 22rem);
+  margin-inline: auto;
+  gap: 14px;
+}
+.card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
 
 /* Keep keyboard-focused controls clear of the fixed navigation as well as */
 /* section targets. ResizeObserver supplies the actual header height. */
 html { scroll-padding-top: var(--navigation-height, 90px); }
-.pageSection { scroll-margin-top: 1.25rem; }
-a:focus-visible, button:focus-visible { outline: 3px solid #9ab4fb; outline-offset: 3px; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 
 .skipLink {
@@ -66,11 +106,12 @@ a:focus-visible, button:focus-visible { outline: 3px solid #9ab4fb; outline-offs
   z-index: 20;
   padding: 0.75rem;
   background: white;
-  color: #000005;
+  color: var(--surface);
 }
 .skipLink:focus { transform: none; }
 #main-content { scroll-margin-top: 1.25rem; }
-footer { padding: 2rem 1rem; }
+footer { padding-block: 2rem; font-size: 0.9375rem; }
+footer p { margin: 1rem 0 0; }
 
 /* Shared by action links and native buttons, including the static footer control. */
 :where(.siteButton:not([hidden])) {
@@ -81,33 +122,30 @@ footer { padding: 2rem 1rem; }
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  min-block-size: 44px;
+  min-block-size: 46px;
   min-inline-size: 44px;
-  padding: 0.5rem 0.875rem;
-  border: 1px solid #819be0;
-  border-radius: 10px;
-  background: var(--surface-blue);
+  padding: 0.625rem 1.125rem;
+  border: 1px solid #587499;
+  border-radius: 0.5rem;
+  background: var(--surface);
   color: #fff;
-  font: inherit;
+  font: 500 1rem/1.5 'Prompt', sans-serif;
   text-align: center;
   text-decoration: none;
   cursor: pointer;
 }
-.siteButton:hover:not(:disabled) { background: #27354f; }
-.siteButton:active:not(:disabled) { background: #1a294c; }
+.siteButton:hover:not(:disabled) { background: var(--surface-hover); border-color: var(--accent); }
+.siteButton:active:not(:disabled) { background: var(--surface-active); }
 .siteButton[aria-pressed='true'], .siteButton[aria-expanded='true'] {
-  border-color: #b2c6ff;
-  background: #25365e;
+  border-color: var(--accent);
+  background: var(--surface-active);
+  color: var(--accent);
 }
-.siteButton[aria-pressed='true']:hover, .siteButton[aria-expanded='true']:hover { background: #314675; }
-.siteButton:disabled {
-  color: #b9c8e6;
-  cursor: default;
-}
-
+.siteButton:disabled { color: var(--copy); cursor: default; }
 .siteButtonPrimary {
-  border-color: #9ab4fb;
-  background: #314675;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--surface);
 }
-.siteButtonPrimary:hover:not(:disabled) { background: #3e5690; }
-.siteButtonPrimary:active:not(:disabled) { background: #25365e; }
+.siteButtonPrimary:hover:not(:disabled) { background: #c3e1ff; }
+.siteButtonPrimary:active:not(:disabled) { background: #85baff; }

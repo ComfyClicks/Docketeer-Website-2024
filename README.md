@@ -1,45 +1,53 @@
-# Docketeer Website
+# Docketeer website
 
-The public website for [Docketeer](https://docketeer.io/), an open-source Docker and Kubernetes management application. This repository contains the marketing website, not the application itself.
+This repo powers [docketeer.io](https://docketeer.io/), the home page for Docketeer's open-source Docker Desktop extension. You can edit the site, play its demos and run the tests without installing Docker or Kubernetes.
 
-See [2026 Refactor](docs/2026-REFACTOR.md) for the modernization summary and measured results.
+The [2026 refactor notes](docs/2026-REFACTOR.md) explain how the site changed and how we measured it.
 
-## Local development
+## Run the site locally
 
-Use Node.js **26.x** and npm **11.20.0**, as specified in `package.json`. After installing Node.js:
+Use Node.js **26.x** and npm **11.20.0**. If you need to change your npm version, run `npm install --global npm@11.20.0` after installing Node.
 
 ```sh
-npm install --global npm@11.20.0
 npm ci
 npm run dev -- --host 127.0.0.1
 ```
 
-Open the URL printed by Vite. Preview a production build with `npm run build`, then `npm run preview -- --host 127.0.0.1`. Keep local servers on loopback.
+Open the address Vite prints in your terminal, usually [http://127.0.0.1:3001](http://127.0.0.1:3001). The page reloads when you edit files in `src/`. Keep local servers bound to `127.0.0.1`.
 
-The build generates static HTML from small TypeScript template functions. Visitors receive plain JavaScript for navigation, demo playback and animation. Keep markup in the components and browser behavior in their matching TypeScript modules. Use the `html` tag from `src/html.ts` to compose templates; it escapes text and quoted attribute values. The development server renders the same templates and reloads the page when source files change.
+To preview the production site locally, run `npm run build` followed by `npm run preview -- --host 127.0.0.1`.
 
-## Project structure
+## Where to make changes
 
-- `src/components/`: page sections, shared components and content data.
-- `src/assets/`: source images and media, plus optimized variants.
-- `public/`: static files, including crawl resources and social-sharing artwork.
-- `tests/unit/`: Node logic tests and HTML template checks.
-- `tests/e2e/`: Playwright browser and accessibility checks.
-- `scripts/`: CI policies, media processing and deployment verification.
-- `docs/2026-REFACTOR.md`: refactor rationale and results.
+| What you're changing | Where to look |
+| --- | --- |
+| Page layout and text | Each section has a folder in [src/components](src/components/). |
+| Feature descriptions and demo details | [featureData.ts](src/components/Features/featureData.ts) and [demoData.ts](src/components/Demo/demoData.ts) |
+| Team profiles and social links | [currDocketeerTeam.ts](src/components/Team/currDocketeerTeam.ts) for profiles with portraits, [others.ts](src/components/Team/others.ts) for additional contributors |
+| Colors, spacing and typography | [global.css](src/global.css) for shared styles, the CSS module next to each component for section styles |
+| Images and recordings | [src/assets](src/assets/) for source files and optimized copies |
+| Sitemap, icons and social sharing image | [public](public/) |
 
-## Validation and CI
+Vite uses the same TypeScript templates in development and during the production build. The build writes the page to `dist/index.html`, so visitors can read it before JavaScript starts. Use the [`html` template tag](src/html.ts) for markup. It escapes text and quoted attribute values. Keep browser behavior such as navigation and playback in separate modules.
 
-Before submitting changes, run:
+## Check your changes
+
+Run these commands before opening a pull request.
 
 ```sh
 npm run check
 npm run audit:ci
 ```
 
-`check` runs Oxlint, the TypeScript checks and production build, Node logic tests, and CI-policy tests. Use `npm run test:watch` during development. Node runs the TypeScript tests directly; use explicit `.ts` extensions when importing source files in those tests.
+`check` runs Oxlint, checks TypeScript, builds the site and runs the [unit tests](tests/unit/) and [CI policy tests](scripts/ci/). Use `npm run test:watch` while working on the unit tests. Node runs them directly, so include the `.ts` extension when importing a TypeScript file in a test.
 
-For browser/accessibility checks and performance measurements, install Chromium once, then build before testing:
+`audit:ci` fails on any production vulnerability. For development dependencies, high and critical findings fail the check. Low and moderate findings appear in the report. Avoid running `npm audit fix` during setup because it can change the lockfile.
+
+The [audit policy](scripts/ci/audit.mjs) allows one Picomatch advisory on specific development paths until midnight UTC on December 17, 2026. Review the affected packages before changing the exception.
+
+### Browser and performance tests
+
+Install Chromium the first time you run these tests and whenever you update Playwright. Both suites use the most recent production build. You can skip the build step if you just ran `npm run check` and haven't changed the site since.
 
 ```sh
 npx --no-install playwright install chromium
@@ -48,51 +56,58 @@ npm run test:browser
 npm run test:performance
 ```
 
-`test:browser` includes the UI regression checks and the broader desktop/mobile browser suite. Use `npm run test:ui` to run just the UI regression checks.
+- `npm run test:ui` runs the quick checks for layout and interactions.
+- `npm run test:browser` includes those checks plus desktop and mobile tests for navigation, playback and accessibility. See [tests/e2e](tests/e2e/).
+- `npm run test:performance` runs Lighthouse three times per device profile. It also checks that the initial page loads at most [350,000 bytes of decoded JavaScript](scripts/ci/performance-policy.mjs) and requests no GIFs or MP4s.
 
-Automatic GitHub Actions checks run for relevant pull requests targeting `master`, including the Playwright UI regression checks. Additional desktop/mobile browser or performance checks are available through **Actions → Website checks → Run workflow**. There are no scheduled runs. Generated reports remain in ignored `reports/`, `playwright-report/` and `test-results/` directories.
+[GitHub Actions](.github/workflows/run_tests.yml) runs the quick checks, including `test:ui`, on pull requests to `master` that touch the site, tests or build configuration. To add the desktop and mobile checks or run Lighthouse, choose **Actions → Website checks → Run workflow** and select **browser** or **performance**. There are no scheduled runs.
 
-Dependency audit rules are in `scripts/ci/audit.mjs`, with regression tests alongside it. The policy rejects production vulnerabilities and unexpected development advisories. Its narrow historical Picomatch exception expires December 17, 2026; review the advisory and dependency paths before changing or extending it. Do not run `npm audit fix` as part of setup.
+Local reports go in `reports/`, `playwright-report/` and `test-results/`. Git ignores all three directories.
 
-## Updating media
+## Update images and demos
 
-Update source assets and regenerate their optimized variants rather than editing generated files alone. From the repository root:
+### Portraits and logos
+
+Edit the source images first. For example, the hero whale comes from `src/assets/docketeerlogo.png`. Install ImageMagick and the WebP tools so your shell can find `magick` and `cwebp`. From the repo root, run the following command and check the resulting crops in `src/assets/optimized/`.
 
 ```sh
 python3 scripts/media/optimize-static.py
 ```
 
-This regenerates portraits and logos using ImageMagick (`magick`) and `cwebp` on PATH. Inspect the resulting crops and review the asset diff.
+### Demo recordings
 
-Demo conversion requires Python 3.10+ and FFmpeg/ffprobe on PATH. FFmpeg must include the `libx264`, `libaom-av1` and `libwebp` encoders. The demo definitions in `scripts/media/demos.py` cover exactly the eight demos used by the website.
+[scripts/media/demos.py](scripts/media/demos.py) lists the eight recordings. To convert them, use Python 3.10 or later, FFmpeg and ffprobe. Your FFmpeg build needs the `libx264`, `libaom-av1` and `libwebp` encoders.
 
-Generate and verify a separate set for review:
+Generate a separate copy so you can compare the new posters and videos with the current ones.
 
 ```sh
 python3 scripts/media/convert-demos.py --output-dir reports/media/review
 python3 scripts/media/verify-demos.py --output-dir reports/media/review
 ```
 
-Compare posters and playback with the current site before copying the reviewed files into `src/assets/demos/optimized/recordings/`. Omit `--output-dir` to generate or verify that directory directly. The tools produce only the current H.264/AV1 videos and WebP posters. Verification checks codecs, dimensions, source durations and complete decoding. Detailed results go in ignored `reports/media/`.
+The verifier checks the file list, codecs, dimensions and durations, then decodes each file. Review the posters (WebP) and videos (H.264 and AV1) before copying them into `src/assets/demos/optimized/recordings/`. Without `--output-dir`, both commands work directly in that directory. Reports go in `reports/media/`.
 
-## Deployment
+## Release the site
 
-The existing Vercel Hobby project is `docketeer-2026/docketeer-website-2024`, connected to this repository with production branch `master`. Build settings are Vite, repository root, `npm run build`, and output directory `dist`. The Node.js version for new builds comes from `engines.node` in `package.json`. A feature-branch push does not update production.
+Use the existing Vercel project `docketeer-2026/docketeer-website-2024`. The production branch is `master`. Vercel runs `npm run build` from the repo root with the Vite preset and serves `dist/`. Keep the Node version in sync with `engines.node` in [package.json](package.json).
 
-1. Run validation and create a preview deployment for the intended branch or commit in the existing Vercel project.
-2. Confirm its commit and build logs. Check mobile navigation, keyboard focus, feature cards, demo playback, images and browser console errors.
-3. Record the current production deployment as a rollback target before releasing. Merge the reviewed changes into `master` through the normal review process, then verify that the resulting production deployment serves `docketeer.io`.
-4. Compare the served release with a local build of the same source and environment settings:
+1. Run the checks above and open a Vercel preview for the commit you plan to release. Confirm the commit in the build logs.
+2. Try the mobile menu, tab through the page and play the demos. Check the cards, images and browser console.
+3. Save the current production deployment URL in case you need to roll back. Once the pull request is approved, merge it into `master` and confirm that [docketeer.io](https://docketeer.io/) serves the new deployment.
+4. Build the same commit locally with the same environment settings, then compare it with the live site.
 
-   ```sh
-   mkdir -p reports/release
-   node scripts/ops/verify-deployment.mjs https://docketeer.io/ reports/release/check.json
-   ```
+```sh
+mkdir -p reports/release
+node scripts/ops/verify-deployment.mjs https://docketeer.io/ reports/release/check.json
+```
 
-The verifier reads public responses and checks metadata, entry assets, crawl files and security headers; it does not deploy. Use a fresh output filename for each run. If verification fails or important behavior regresses, restore the recorded known-good deployment through Vercel’s rollback controls and verify the public site again.
+The verifier reads the public site and compares metadata, scripts, styles, crawl files and security headers. It doesn't deploy anything. Choose a new report filename each time. If a release breaks the site, roll back to the saved deployment in Vercel and repeat the checks.
 
 ### Optional monitoring
 
-Monitoring defaults to off. After verifying the corresponding free-tier services in the existing Vercel project, set the chosen `VITE_ENABLE_WEB_ANALYTICS` and `VITE_ENABLE_SPEED_INSIGHTS` switches to `true` in **Production**, then rebuild/deploy. See `.env.example` for the supported switches.
+Web Analytics and Speed Insights are off by default. Check that the service you want is available on the project's plan, then enable it in Vercel. Set the matching variable from [.env.example](.env.example) to `true` in **Production** and redeploy.
 
-Monitoring does not initialize on local or preview origins and respects supported privacy preferences. Verify actual script delivery, payloads and dashboard ingestion after activation. To disable an integration, set its switch to `false` and redeploy. Enabling source integrations alone does not prove production monitoring is working.
+- `VITE_ENABLE_WEB_ANALYTICS` enables Web Analytics.
+- `VITE_ENABLE_SPEED_INSIGHTS` enables Speed Insights.
+
+Monitoring runs only on `https://docketeer.io`. It skips browsers that send Global Privacy Control or Do Not Track. After a release, check that the scripts load, inspect what they send and confirm that data appears in the Vercel dashboard. To turn a service off, set its variable to `false` and redeploy.

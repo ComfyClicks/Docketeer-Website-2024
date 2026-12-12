@@ -38,10 +38,57 @@ test('menu exposes expanded state, closes with Escape and restores focus', async
   await expect(menu).toHaveAttribute('aria-expanded', 'false');
   await menu.click();
   await expect(menu).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByRole('navigation')).toHaveCSS('background-color', 'rgb(9, 13, 27)');
+  await expect(page.locator('#primary-links')).toHaveCSS('background-color', 'rgb(9, 13, 27)');
   await page.getByRole('navigation').getByRole('link', { name: 'Home', exact: true }).focus();
   await page.keyboard.press('Escape');
   await expect(menu).toHaveAttribute('aria-expanded', 'false');
   await expect(menu).toBeFocused();
+});
+
+test('mobile cards and demo controls reflow with enlarged text', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/');
+  await page.addStyleTag({ content: 'html { font-size: 200%; }' });
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    const overflow = await page.locator('#features p, #demo button:visible, #home a').evaluateAll(elements =>
+      elements.filter(element => element.scrollWidth > element.clientWidth).map(element => element.textContent),
+    );
+    expect(overflow).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+});
+
+test('paired actions match and card rows stay centered with uniform heights', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [1440, 800, 600, 375, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const selector of ['#home a', '#getstarted a']) {
+      const sizes = await page.locator(selector).evaluateAll(links => links.map(link => {
+        const { width, height } = link.getBoundingClientRect();
+        return { width, height };
+      }));
+      expect(sizes).toHaveLength(2);
+      expect(sizes[0]).toEqual(sizes[1]);
+    }
+    for (const selector of ['#features .card', '#team .card']) {
+      const cards = await page.locator(selector).evaluateAll(elements => elements.map(element => {
+        const { left, right, top, height } = element.getBoundingClientRect();
+        return { left, right, top, height };
+      }));
+      expect(new Set(cards.map(card => card.height)).size).toBe(1);
+      for (const top of new Set(cards.map(card => card.top))) {
+        const row = cards.filter(card => card.top === top);
+        const { left } = row[0];
+        const { right } = row[row.length - 1];
+        expect(Math.abs(left - (width - right))).toBeLessThan(1);
+        expect(right - left).toBeLessThanOrEqual(928);
+      }
+    }
+  }
 });
 
 test('choosing a section closes the menu', async ({ page }) => {
@@ -66,6 +113,24 @@ test('mobile demo reaches every entry and wraps in both directions', async ({ pa
   for (const name of [...names].reverse()) {
     await page.getByRole('button', { name: 'Previous demo' }).click();
     await expect(page.getByRole('figure', { name: `${name} demo`, exact: true })).toBeVisible();
+  }
+});
+
+test('all eight demo options have equal pixel sizes in both grid layouts', async ({ page }) => {
+  await page.goto('/#demo');
+  await page.evaluate(() => document.fonts.ready);
+  const buttons = page.locator('[data-demo-index]');
+  await expect(buttons).toHaveCount(8);
+  for (const width of [1440, 1177, 768, 701]) {
+    await page.setViewportSize({ width, height: 900 });
+    const sizes = await buttons.evaluateAll(elements => elements.map(element => {
+      const box = element.getBoundingClientRect();
+      return { width: box.width, height: box.height };
+    }));
+    expect(sizes[0].width).toBeGreaterThan(0);
+    expect(Number.isInteger(sizes[0].width)).toBe(true);
+    expect(sizes[0].height).toBeGreaterThanOrEqual(44);
+    for (const size of sizes) expect(size).toEqual(sizes[0]);
   }
 });
 

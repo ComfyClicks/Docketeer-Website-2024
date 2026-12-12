@@ -1,2 +1,10 @@
-<?xml version="1.0" encoding="utf-8"?><!-- Uploaded to: SVG Repo, www.svgrepo.com, Generator: SVG Repo Mixer Tools -->
-<svg fill="rgb(154, 180, 251)" width="82px" height="82px" viewBox="-2 0 19 19" xmlns="http://www.w3.org/2000/svg" class="cf-icon-svg"><path d="M13.55 15.256H1.45a.554.554 0 0 1-.553-.554V3.168a.554.554 0 1 1 1.108 0v10.98h11.544a.554.554 0 0 1 0 1.108zM3.121 13.02V6.888a.476.476 0 0 1 .475-.475h.786a.476.476 0 0 1 .475.475v6.132zm2.785 0V3.507a.476.476 0 0 1 .475-.475h.786a.476.476 0 0 1 .475.475v9.513zm2.785 0V6.888a.476.476 0 0 1 .475-.475h.786a.476.476 0 0 1 .475.475v6.132zm2.786 0v-2.753a.476.476 0 0 1 .475-.475h.785a.476.476 0 0 1 .475.475v2.753z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 72" fill="none" stroke="#9ecbff" stroke-width="1.8" stroke-linejoin="round">
+  <path stroke="#4972a9" stroke-dasharray="3 4" d="M22 17h76M22 34h76M22 51h76"/>
+  <path fill="#16355d" d="M27 61V47h10v14m26 0V38h10v23"/>
+  <path fill="#23559a" d="M45 61V32h10v29m26 0V24h10v37"/>
+  <path stroke="#b9e7ff" stroke-linecap="round" d="M20 61h80M25 35l25-18 18 9 24-17"/>
+  <g fill="#3774be" stroke="#b9e7ff">
+    <circle cx="25" cy="35" r="3"/><circle cx="50" cy="17" r="3"/>
+    <circle cx="68" cy="26" r="3"/><circle cx="92" cy="9" r="3"/>
+  </g>
+</svg>

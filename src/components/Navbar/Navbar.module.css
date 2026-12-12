@@ -4,7 +4,7 @@
   inline-size: 100%;
   z-index: 10;
   /* Safe default when scroll-driven animations are unavailable. */
-  background: #000005;
+  background: var(--surface);
 }
 @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
   .navbar {
@@ -15,7 +15,7 @@
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: #000005;
+    background: var(--surface);
     animation: navigationSurface 1ms linear both;
     animation-timeline: scroll(block root);
     animation-range: 0px 24px;
@@ -30,11 +30,21 @@
   align-items: center;
   justify-content: space-between;
   min-block-size: 90px;
-  padding-inline: 3rem;
+  max-inline-size: var(--page-width);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
   gap: 1rem;
 }
-.left { display: flex; align-items: center; gap: 8px; }
-.name { font-family: Prompt, sans-serif; font-size: 1.75rem; font-weight: 700; margin: 0; padding: 0; }
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  color: white;
+  text-decoration: none;
+  font: 700 1.625rem 'Prompt', sans-serif;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
 .links {
   box-sizing: border-box;
   display: flex;
@@ -42,14 +52,29 @@
   padding: 0;
   margin: 0;
   list-style: none;
+  column-gap: 1rem;
+  flex-wrap: wrap;
 }
 .links a { display: flex; align-items: center; padding: 0.5rem; color: inherit; text-decoration: none; min-block-size: 28px; }
-.links a:hover { color: #9ab4fb; }
+.links a:hover { color: var(--accent); }
+.links a[aria-current="location"] {
+  color: var(--accent);
+  text-decoration: underline 2px;
+  text-underline-offset: 0.5rem;
+}
+.social { display: flex; align-items: center; }
+.social::before {
+  content: '';
+  block-size: 1.5rem;
+  border-inline-start: 1px solid var(--border);
+  margin-inline: 0.5rem 1.5rem;
+}
 .menuButton { display: none; }
 @media (max-width: 1000px) {
-  .navbarContainer { padding-inline: 0.75rem; flex-wrap: wrap; gap: 0.5rem; }
-  .left { min-inline-size: 0; max-inline-size: 100%; }
-  .name { font-size: 1.6rem; overflow-wrap: anywhere; }
+  .navbar:has(.open) { background: var(--surface); }
+  .navbarContainer { flex-wrap: wrap; gap: 0.5rem; }
+  .brand { min-inline-size: 0; max-inline-size: 100%; font-size: 1.375rem; }
+  .social::before { display: none; }
   .menuButton { display: inline-flex; }
   .links {
     display: none;
@@ -58,9 +83,9 @@
     inset-inline: 0;
     max-block-size: calc(100dvh - var(--navigation-height, 90px));
     overflow-y: auto;
-    background: #000005;
-    padding: 0.5rem 0.75rem;
+    background: var(--surface);
+    padding: 0.5rem var(--gutter);
   }
   .links a { min-block-size: 28px; }
-  .open { display: flex; flex-direction: column; align-items: stretch; }
+  .open { display: flex; flex-flow: column nowrap; align-items: stretch; }
 }

@@ -88,7 +88,7 @@ const currDocketeerTeam: readonly FeaturedContributor[] = [
     img: Ellis,
     imgSrcSet: `${Ellis} 200w, ${EllisLarge} 400w`,
     name: 'Ellis Song',
-    linkedin: 'http://www.linkedin.com/in/ellissong',
+    linkedin: 'https://www.linkedin.com/in/ellissong',
     github: 'https://github.com/elsong86',
   },
   {

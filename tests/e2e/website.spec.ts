@@ -32,8 +32,12 @@ test('the hero loads before scripts and startup keeps the existing image', async
   }
 });
 
-test('navigation gains a readable surface over scrolled content', async ({ page }) => {
+test('navigation uses the same midnight surface as cards and secondary controls when scrolled', async ({ page }) => {
   await page.goto('/');
+  const midnight = 'rgb(9, 13, 27)';
+  for (const selector of ['#features .card', '#team .card', '#demo video', '#getstarted .siteButton:not(.siteButtonPrimary)']) {
+    await expect(page.locator(selector).first()).toHaveCSS('background-color', midnight);
+  }
   const navigation = page.getByRole('navigation', { name: 'Primary' });
   const scrollSurfaceSupported = await page.evaluate(() => CSS.supports('(animation-timeline: scroll()) and (animation-range: 0% 100%)'));
   if (scrollSurfaceSupported) {
@@ -42,8 +46,8 @@ test('navigation gains a readable surface over scrolled content', async ({ page 
   await page.locator('#team').scrollIntoViewIfNeeded();
   if (scrollSurfaceSupported) {
     await expect.poll(() => navigation.evaluate(element => getComputedStyle(element, '::before').opacity)).toBe('1');
-    expect(await navigation.evaluate(element => getComputedStyle(element, '::before').backgroundColor)).toBe('rgb(0, 0, 5)');
-  } else await expect(navigation).toHaveCSS('background-color', 'rgb(0, 0, 5)');
+    expect(await navigation.evaluate(element => getComputedStyle(element, '::before').backgroundColor)).toBe(midnight);
+  } else await expect(navigation).toHaveCSS('background-color', midnight);
   // Root scroll padding also protects ordinary keyboard targets, not just anchors.
   const link = page.getByRole('link', { name: 'Arthur Jin on GitHub', exact: true });
   await link.focus();
@@ -86,6 +90,32 @@ test('keyboard navigation, mobile menu and direct section links work', async ({ 
   }
   await page.goto('/#team');
   await expect(page.locator('#team')).toBeInViewport();
+});
+
+test('hero shortcuts and scrolling keep the current navigation link in sync', async ({ page }, testInfo) => {
+  await page.goto('/');
+  const nav = page.getByRole('navigation');
+  const current = nav.locator('[aria-current="location"]');
+  const checkSection = async (id: string) => {
+    if (testInfo.project.name === 'mobile') await nav.getByRole('button', { name: 'Menu' }).click();
+    await expect(current).toHaveAttribute('href', `#${id}`);
+    await expect(current).toHaveCSS('text-decoration-line', 'underline');
+    if (testInfo.project.name === 'mobile') await page.keyboard.press('Escape');
+  };
+
+  await checkSection('home');
+  const demo = page.getByRole('link', { name: 'Watch Demo' });
+  await demo.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#demo')).toBeFocused();
+  await checkSection('demo');
+  for (const id of ['getstarted', 'team', 'features']) {
+    await page.locator(`#${id}`).evaluate(section => section.scrollIntoView());
+    await checkSection(id);
+  }
+  await nav.getByRole('link', { name: 'Docketeer', exact: true }).click();
+  await expect(page.locator('#home')).toBeFocused();
+  await checkSection('home');
 });
 
 test('switching demos keeps navigation and the next section in place', async ({ page }, testInfo) => {
